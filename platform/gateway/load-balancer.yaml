@@ -1,0 +1,19 @@
+# Addresses Cilium may give to LoadBalancer Services.
+apiVersion: cilium.io/v2
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: lan
+spec:
+  blocks:
+    - start: 192.168.65.120
+      stop: 192.168.65.139
+---
+# One node at a time answers ARP for each address; another takes over if it dies.
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: lan
+spec:
+  loadBalancerIPs: true
+  interfaces:
+    - eth0

@@ -1,3 +1,6 @@
+global:
+  domain: argocd.teddiursa.net
+
 # Not used yet: single sign-on and notifications.
 dex:
   enabled: false
@@ -6,5 +9,5 @@ notifications:
 
 configs:
   params:
-    # TLS will end at the Gateway. Until then, access is by port-forward only.
+    # HTTPS ends at the reverse proxy in front of the Gateway.
     server.insecure: true

@@ -7,6 +7,7 @@ A three-node Kubernetes cluster on Proxmox, built from code.
 | VMs and cluster bootstrap | Terraform, Talos Linux | running |
 | Networking | Cilium (no kube-proxy), Gateway API CRDs | running |
 | GitOps | Argo CD, managing itself and Cilium | running |
+| LAN access | Cilium load balancer IPs and Gateway API | running |
 | Secrets | SOPS + age | planned |
 
 All three nodes are control planes that also run workloads. That gives a real
@@ -61,7 +62,8 @@ kubectl apply -f bootstrap/root.yaml
 From here on, changes go through git. `bootstrap/root.yaml` watches `apps/`, and
 each file there is one Argo CD Application, with its chart values in `platform/`.
 
-To open the UI at http://localhost:8080 (user `admin`):
+The UI is at `argocd.teddiursa.net` through the Gateway (`platform/gateway/`). If that
+is down, reach it at http://localhost:8080 (user `admin`):
 
 ```
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
