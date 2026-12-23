@@ -1,0 +1,61 @@
+# Talos keeps these on localhost, and Cilium replaces kube-proxy. Without this,
+# they would show up as permanently down.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+# Nothing to send alerts to yet. Rules still show their state in Prometheus.
+alertmanager:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    # Stays under the volume size, so old data goes before the disk fills.
+    retentionSize: 12GB
+    # Pick up monitors from every app, not only this chart's.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    resources:
+      requests: {cpu: 100m, memory: 512Mi}
+      limits: {memory: 1536Mi}
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: longhorn
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 15Gi
+
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: username
+    passwordKey: password
+  # A volume can only attach to one pod, so stop the old one first.
+  deploymentStrategy:
+    type: Recreate
+  persistence:
+    enabled: true
+    storageClassName: longhorn
+    size: 2Gi
+  defaultDashboardsTimezone: browser
+  grafana.ini:
+    server:
+      root_url: https://grafana-k8s.teddiursa.net
+    users:
+      default_theme: dark
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+  sidecar:
+    dashboards:
+      searchNamespace: ALL
