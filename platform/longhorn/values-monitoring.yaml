@@ -1,0 +1,5 @@
+# Used by Argo CD only. ServiceMonitors need the monitoring CRDs, which do not
+# exist yet when a new cluster is bootstrapped with values.yaml.
+metrics:
+  serviceMonitor:
+    enabled: true

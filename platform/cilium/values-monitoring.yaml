@@ -1,0 +1,25 @@
+# Used by Argo CD only. ServiceMonitors need the monitoring CRDs, which do not
+# exist yet when a new cluster is bootstrapped with values.yaml.
+rollOutCiliumPods: true
+prometheus:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    trustCRDsExist: true
+dashboards:
+  enabled: true
+operator:
+  rollOutPods: true
+  prometheus:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+  dashboards:
+    enabled: true
+hubble:
+  metrics:
+    enabled: [dns, drop, tcp, flow, icmp, port-distribution]
+    serviceMonitor:
+      enabled: true
+    dashboards:
+      enabled: true

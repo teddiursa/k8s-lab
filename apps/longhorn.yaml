@@ -18,6 +18,7 @@ spec:
         releaseName: longhorn
         valueFiles:
           - $values/platform/longhorn/values.yaml
+          - $values/platform/longhorn/values-monitoring.yaml
     - repoURL: https://github.com/teddiursa/k8s-lab.git
       targetRevision: main
       ref: values
@@ -33,3 +34,4 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true
