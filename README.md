@@ -8,7 +8,8 @@ A three-node Kubernetes cluster on Proxmox, built from code.
 | Networking | Cilium (no kube-proxy), Gateway API CRDs | running |
 | GitOps | Argo CD, managing itself and Cilium | running |
 | LAN access | Cilium load balancer IPs and Gateway API | running |
-| Secrets | SOPS + age | planned |
+| Secrets | SOPS + age, decrypted by an operator in the cluster | running |
+| Apps | [homepage](https://gethomepage.dev) | running |
 
 All three nodes are control planes that also run workloads. That gives a real
 etcd quorum to practise on, but they share one physical host, so this is not
@@ -68,6 +69,17 @@ is down, reach it at http://localhost:8080 (user `admin`):
 ```
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
 kubectl -n argocd port-forward svc/argocd-server 8080:80
+```
+
+## Secrets
+
+Files named `*.sops.yaml` are encrypted to the public key in `.sops.yaml`. Edit one
+with `sops <file>`. The private key lives in `~/.config/sops/age/keys.txt` and is
+given to the cluster once, before the operator starts:
+
+```
+kubectl create namespace sops-operator
+kubectl -n sops-operator create secret generic age-key --from-file=keys.txt=$HOME/.config/sops/age/keys.txt
 ```
 
 ## State

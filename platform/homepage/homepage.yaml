@@ -1,0 +1,87 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: homepage}
+  template:
+    metadata:
+      labels: {app: homepage}
+      annotations:
+        # Raise this after editing config.sops.yaml, so the pod restarts and reads it.
+        config-revision: "1"
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      # Homepage writes logs beside its config, and Secret mounts are read-only.
+      initContainers:
+        - name: copy-config
+          image: &image ghcr.io/gethomepage/homepage:v2.11.0
+          command: [sh, -c, "cp -L /secret/* /config/"]
+          securityContext: &locked
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: secret, mountPath: /secret, readOnly: true}
+            - {name: config, mountPath: /config}
+      containers:
+        - name: homepage
+          image: *image
+          securityContext: *locked
+          env:
+            - {name: HOMEPAGE_ALLOWED_HOSTS, value: home-k8s.teddiursa.net}
+            - {name: HOMEPAGE_FILE_QBIT_PASSWORD, value: /credentials/qbit_password}
+          ports:
+            - {name: http, containerPort: 3000}
+          readinessProbe:
+            tcpSocket: {port: http}
+          livenessProbe:
+            tcpSocket: {port: http}
+            initialDelaySeconds: 20
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - {name: config, mountPath: /app/config}
+            - {name: credentials, mountPath: /credentials, readOnly: true}
+            - {name: icons, mountPath: /app/public/icons}
+            - {name: images, mountPath: /app/public/images}
+      volumes:
+        - name: secret
+          secret: {secretName: homepage-config}
+        - name: credentials
+          secret: {secretName: homepage-credentials}
+        - name: config
+          emptyDir: {}
+        - name: icons
+          configMap: {name: homepage-icons}
+        - name: images
+          configMap: {name: homepage-images}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homepage
+spec:
+  selector: {app: homepage}
+  ports:
+    - {port: 80, targetPort: http}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: homepage
+spec:
+  parentRefs:
+    - {name: lan, namespace: gateway}
+  hostnames: [home-k8s.teddiursa.net]
+  rules:
+    - backendRefs:
+        - {name: homepage, port: 80}

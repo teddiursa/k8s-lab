@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: homepage
+resources:
+  - config.sops.yaml
+  - homepage.yaml
+configMapGenerator:
+  - name: homepage-icons
+    files: [icons/anime.png, icons/manga.png, icons/movie.png, icons/teddi.png, icons/youtube.png]
+  - name: homepage-images
+    files: [images/favicon.ico]
