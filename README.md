@@ -17,6 +17,20 @@ All three nodes are control planes that also run workloads. That gives a real
 etcd quorum to practise on, but they share one physical host, so this is not
 high availability.
 
+## Day to day
+
+The cluster is only on when it's needed, and doesn't start with the host:
+
+```
+./cluster.sh up       # start, and wait until everything is ready (about 5 minutes)
+./cluster.sh status
+./cluster.sh down     # clean shutdown
+```
+
+Only run Terraform while the cluster is up, or it will start the VMs itself.
+
+[`learn/`](learn/) has hands-on Kubernetes labs written for this cluster.
+
 ## Proxmox access
 
 Terraform uses an API token whose VM rights cover a single resource pool, so

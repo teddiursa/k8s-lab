@@ -9,7 +9,7 @@ resource "proxmox_virtual_environment_vm" "node" {
   tags          = ["k8s-lab", "terraform"]
   machine       = "q35"
   scsi_hardware = "virtio-scsi-single"
-  on_boot       = true
+  on_boot       = false # started on demand with cluster.sh
 
   # Terraform would reboot every node at once, which would break etcd quorum.
   reboot_after_update = false

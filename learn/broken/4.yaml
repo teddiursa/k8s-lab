@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: four
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: four}
+  template:
+    metadata:
+      labels: {app: four}
+    spec:
+      containers:
+        - name: app
+          image: registry.k8s.io/e2e-test-images/agnhost:2.53
+          args: [netexec, --http-port=8080]
+          envFrom:
+            - configMapRef: {name: four-settings}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: four
+spec:
+  selector: {app: four}
+  ports:
+    - {port: 80, targetPort: 8080}
