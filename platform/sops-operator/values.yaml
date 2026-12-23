@@ -1,0 +1,11 @@
+# Turns encrypted SopsSecret objects into normal Secrets, inside the cluster.
+# The age key is created by hand (see README), never through git.
+secretsAsFiles:
+  - name: age-key
+    mountPath: /etc/sops-age
+    secretName: age-key
+extraEnv:
+  - name: SOPS_AGE_KEY_FILE
+    value: /etc/sops-age/keys.txt
+securityContext:
+  enabled: true
