@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  source:
+    repoURL: https://github.com/teddiursa/k8s-lab.git
+    targetRevision: main
+    path: apps
+  syncPolicy:
+    automated:
+      selfHeal: true
+      # Removing a file from apps/ removes its Application, not what it deployed.
+      prune: true
+    syncOptions:
+      - ServerSideApply=true

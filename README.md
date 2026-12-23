@@ -1,0 +1,74 @@
+# k8s-lab
+
+A three-node Kubernetes cluster on Proxmox, built from code.
+
+| Layer | Tool | Status |
+|---|---|---|
+| VMs and cluster bootstrap | Terraform, Talos Linux | running |
+| Networking | Cilium (no kube-proxy), Gateway API CRDs | running |
+| GitOps | Argo CD, managing itself and Cilium | running |
+| Secrets | SOPS + age | planned |
+
+All three nodes are control planes that also run workloads. That gives a real
+etcd quorum to practise on, but they share one physical host, so this is not
+high availability.
+
+## Proxmox access
+
+Terraform uses an API token whose VM rights cover a single resource pool, so
+it cannot see or change any other guest on the host. Put the credentials in a
+file outside the repo:
+
+```
+export PROXMOX_VE_ENDPOINT='https://pve.example:8006/'
+export PROXMOX_VE_API_TOKEN='user@pve!token=...'
+```
+
+## Usage
+
+```
+cd terraform
+cp terraform.tfvars.example terraform.tfvars   # then edit
+terraform init
+terraform plan -out=stage1.tfplan
+terraform apply stage1.tfplan
+```
+
+Save the client configs somewhere private:
+
+```
+terraform output -raw talosconfig > ~/.config/k8s-lab/talosconfig
+terraform output -raw kubeconfig > ~/.config/k8s-lab/kubeconfig
+export TALOSCONFIG=~/.config/k8s-lab/talosconfig KUBECONFIG=~/.config/k8s-lab/kubeconfig
+```
+
+Nodes stay `NotReady` until Cilium is installed:
+
+```
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.3/standard-install.yaml
+helm install cilium cilium --repo https://helm.cilium.io --version 1.20.6 \
+  -n kube-system -f platform/cilium/values.yaml
+```
+
+Then hand the cluster to Argo CD:
+
+```
+helm install argocd argo-cd --repo https://argoproj.github.io/argo-helm --version 10.20.13 \
+  -n argocd --create-namespace -f platform/argocd/values.yaml
+kubectl apply -f bootstrap/root.yaml
+```
+
+From here on, changes go through git. `bootstrap/root.yaml` watches `apps/`, and
+each file there is one Argo CD Application, with its chart values in `platform/`.
+
+To open the UI at http://localhost:8080 (user `admin`):
+
+```
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
+kubectl -n argocd port-forward svc/argocd-server 8080:80
+```
+
+## State
+
+Terraform state contains the cluster's private keys. It is gitignored; keep a
+backup somewhere private.
