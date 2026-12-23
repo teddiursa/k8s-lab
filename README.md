@@ -9,6 +9,8 @@ A three-node Kubernetes cluster on Proxmox, built from code.
 | GitOps | Argo CD, managing itself and Cilium | running |
 | LAN access | Cilium load balancer IPs and Gateway API | running |
 | Secrets | SOPS + age, decrypted by an operator in the cluster | running |
+| Storage | Longhorn, two copies on separate data disks | running |
+| Monitoring | Prometheus and Grafana, with Cilium and Hubble dashboards | running |
 | Apps | [homepage](https://gethomepage.dev) | running |
 
 All three nodes are control planes that also run workloads. That gives a real
