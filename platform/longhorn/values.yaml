@@ -1,0 +1,23 @@
+persistence:
+  defaultClass: true
+  # Two copies survive losing a node. All nodes share one physical SSD, so a
+  # third copy would only add wear.
+  defaultClassReplicaCount: 2
+
+defaultSettings:
+  # The separate disk Talos mounts from its UserVolumeConfig.
+  defaultDataPath: /var/mnt/longhorn
+  defaultReplicaCount: 2
+  storageReservedPercentageForDefaultDisk: 10
+  # Lets pods with volumes move off a dead node without manual cleanup.
+  nodeDownPodDeletionPolicy: delete-both-statefulset-and-deployment-pod
+  upgradeChecker: false
+  allowCollectingLonghornUsageMetrics: false
+
+# The chart runs this as a Helm hook, which does not work under Argo CD.
+preUpgradeChecker:
+  jobEnabled: false
+
+# The UI has no login and can delete volumes, so it is port-forward only.
+longhornUI:
+  replicas: 1

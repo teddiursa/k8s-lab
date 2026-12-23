@@ -50,6 +50,17 @@ data "talos_machine_configuration" "node" {
       name = var.network.api_vip
       link = "net0"
     },
+    # Mounted at /var/mnt/longhorn, which Talos also shares with the kubelet.
+    {
+      kind = "UserVolumeConfig"
+      name = "longhorn"
+      provisioning = {
+        diskSelector = { match = "!system_disk && !disk.cdrom && !disk.readonly" }
+        minSize      = "10GB"
+        grow         = true
+      }
+      filesystem = { type = "xfs" }
+    },
     ] : yamlencode(merge({ apiVersion = "v1alpha1" }, doc))],
     [
       # Every node is a control plane, so let them run workloads and serve

@@ -62,13 +62,15 @@ variable "nodes" {
 
 variable "node_size" {
   type = object({
-    cores     = number
-    memory_mb = number
-    disk_gb   = number
+    cores        = number
+    memory_mb    = number
+    disk_gb      = number
+    data_disk_gb = number
   })
   default = {
-    cores     = 4
-    memory_mb = 6144
-    disk_gb   = 50
+    cores        = 4
+    memory_mb    = 6144
+    disk_gb      = 50
+    data_disk_gb = 60
   }
 }

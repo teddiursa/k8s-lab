@@ -11,6 +11,9 @@ resource "proxmox_virtual_environment_vm" "node" {
   scsi_hardware = "virtio-scsi-single"
   on_boot       = true
 
+  # Terraform would reboot every node at once, which would break etcd quorum.
+  reboot_after_update = false
+
   # The empty disk falls through to the ISO once; after install the disk wins.
   boot_order = ["scsi0", "ide2"]
 
@@ -32,6 +35,17 @@ resource "proxmox_virtual_environment_vm" "node" {
     datastore_id = var.datastore_id
     interface    = "scsi0"
     size         = var.node_size.disk_gb
+    file_format  = "raw"
+    discard      = "on"
+    ssd          = true
+    iothread     = true
+  }
+
+  # Longhorn's disk, kept apart so application data can't fill the system disk.
+  disk {
+    datastore_id = var.datastore_id
+    interface    = "scsi1"
+    size         = var.node_size.data_disk_gb
     file_format  = "raw"
     discard      = "on"
     ssd          = true
