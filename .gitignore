@@ -1,0 +1,12 @@
+# Terraform state holds the cluster's private keys
+*.tfstate
+*.tfstate.*
+*.tfplan
+.terraform/
+crash.log
+# Real addresses and credentials
+terraform.tfvars
+*.env
+kubeconfig
+talosconfig
+*.agekey

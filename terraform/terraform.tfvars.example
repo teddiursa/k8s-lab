@@ -1,0 +1,18 @@
+proxmox_insecure = true
+datastore_id     = "local-lvm"
+
+network = {
+  bridge      = "vmbr0"
+  vlan_id     = 10
+  prefix      = 24
+  gateway     = "192.0.2.1"
+  nameservers = ["192.0.2.1"]
+  api_vip     = "192.0.2.23"
+}
+
+# Example addresses; copy to terraform.tfvars and edit.
+nodes = {
+  "k8s-1" = { vm_id = 620, ip = "192.0.2.20" }
+  "k8s-2" = { vm_id = 621, ip = "192.0.2.21" }
+  "k8s-3" = { vm_id = 622, ip = "192.0.2.22" }
+}
